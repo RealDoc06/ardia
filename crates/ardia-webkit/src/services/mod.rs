@@ -97,6 +97,7 @@ pub const OWNED_KINDS: &[&str] = &[
     "field",
     "submit",
     "mediaFault",
+    "typed",
 ];
 
 #[derive(Clone, Debug, PartialEq)]
