@@ -1375,6 +1375,9 @@ impl BrowserWindowView {
     }
 
     pub(crate) fn request_close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.confirm_close && gpui::key_repeats() {
+            return;
+        }
         let downloading = self.state.downloads.items().iter().any(|d| d.is_active());
         if downloading && !self.confirm_close {
             self.confirm_close = true;
