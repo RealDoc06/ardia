@@ -15,6 +15,7 @@ pub mod commands;
 mod control_pill_hide;
 pub mod dock_motion;
 pub mod dock_rails;
+mod drawn_pages;
 pub mod extension_new_tab_keys;
 pub mod file_drop;
 pub mod forget;
