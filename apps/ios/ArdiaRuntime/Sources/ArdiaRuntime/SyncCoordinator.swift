@@ -887,7 +887,7 @@ public final class SyncCoordinator {
     for name in LegacySyncPairing.subfolderNames where entries.contains(where: { $0.directory && $0.name == name }) {
       let nested = FoundFolder(subfolder: name, check: syncCheckFolder(secret: secret, folder: CoordinatedSyncFolder(root: url, subfolder: name)))
       if nested.check == .matches { return nested }
-      fallback = fallback ?? nested
+      if fallback == nil || (fallback?.check == .noSyncData && nested.check != .noSyncData) { fallback = nested }
     }
     return fallback ?? FoundFolder(subfolder: nil, check: check)
   }
