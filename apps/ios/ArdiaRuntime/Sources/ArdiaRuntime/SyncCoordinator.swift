@@ -883,10 +883,13 @@ public final class SyncCoordinator {
     let picked = CoordinatedSyncFolder(root: url)
     let check = syncCheckFolder(secret: secret, folder: picked)
     guard check == .noSyncData, let entries = try? picked.list(path: "") else { return FoundFolder(subfolder: nil, check: check) }
-    let nested = LegacySyncPairing.subfolderNames
-      .filter { name in entries.contains { $0.directory && $0.name == name } }
-      .map { FoundFolder(subfolder: $0, check: syncCheckFolder(secret: secret, folder: CoordinatedSyncFolder(root: url, subfolder: $0))) }
-    return nested.first { $0.check == .matches } ?? nested.first ?? FoundFolder(subfolder: nil, check: check)
+    var fallback: FoundFolder?
+    for name in LegacySyncPairing.subfolderNames where entries.contains(where: { $0.directory && $0.name == name }) {
+      let nested = FoundFolder(subfolder: name, check: syncCheckFolder(secret: secret, folder: CoordinatedSyncFolder(root: url, subfolder: name)))
+      if nested.check == .matches { return nested }
+      fallback = fallback ?? nested
+    }
+    return fallback ?? FoundFolder(subfolder: nil, check: check)
   }
 
   @concurrent

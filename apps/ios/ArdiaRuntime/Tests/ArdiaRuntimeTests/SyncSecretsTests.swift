@@ -692,6 +692,17 @@ struct SyncSecretsTests {
     #expect(await SyncCoordinator.find(secret: entropy, in: drive) == .init(subfolder: nil, check: .matches))
   }
 
+  @Test("A sync folder from another recovery phrase is reported, not skipped for an empty one")
+  func reportsMismatchedFolder() async throws {
+    let scratch = try Scratch()
+    defer { scratch.remove() }
+    let drive = scratch.root.appending(path: "Drive", directoryHint: .isDirectory)
+    for path in ["Ardia Sync/gbcx4r55mk3rlaegbggknyx4ta", "Netnyahoo Sync"] {
+      try FileManager.default.createDirectory(at: drive.appending(path: path), withIntermediateDirectories: true)
+    }
+    #expect(await SyncCoordinator.find(secret: entropy, in: drive) == .init(subfolder: "Ardia Sync", check: .mismatch))
+  }
+
   func paired(_ scratch: Scratch) async throws -> (CoreRuntime, SyncCoordinator) {
     let (runtime, _) = await scratch.openRuntime()
     _ = try pair(scratch)
