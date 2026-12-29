@@ -882,7 +882,8 @@ public final class SyncCoordinator {
   nonisolated static func find(secret: Data, in url: URL) async -> FoundFolder {
     let picked = CoordinatedSyncFolder(root: url)
     let check = syncCheckFolder(secret: secret, folder: picked)
-    guard check == .noSyncData, let entries = try? picked.list(path: "") else { return FoundFolder(subfolder: nil, check: check) }
+    guard check == .noSyncData else { return FoundFolder(subfolder: nil, check: check) }
+    guard let entries = try? picked.list(path: "") else { return FoundFolder(subfolder: nil, check: .unavailable) }
     var fallback: FoundFolder?
     for name in LegacySyncPairing.subfolderNames where entries.contains(where: { $0.directory && $0.name == name }) {
       let nested = FoundFolder(subfolder: name, check: syncCheckFolder(secret: secret, folder: CoordinatedSyncFolder(root: url, subfolder: name)))
